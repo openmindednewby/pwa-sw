@@ -52,6 +52,7 @@ export interface ServiceWorkerConfig extends FreshnessOptions {
   scope?: string;
   /** The cached page an uncached navigation falls back to offline. Defaults to `scope`; set it when the scope root is not the app, e.g. a marketing home. */
   shellUrl?: string;
+  precacheManifestUrl?: string;
   /**
    * The URL the SW is served from, e.g. `/app/service-worker.js`. Defaults to
    * `<scope>service-worker.js`. Used only by `generateRegistration`.

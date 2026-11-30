@@ -1,10 +1,4 @@
-/** Emitted install handler: skips waiting and, given a URL, precaches it into the static cache without a failure failing the install. */
-export function installListenerSource(precacheUrl: string | null): string {
-  if (precacheUrl === null) {
-    return `self.addEventListener('install', function() {
-  self.skipWaiting();
-});`;
-  }
+function shellSource(precacheUrl: string): string {
   return `const SHELL_PRECACHE_URL = ${JSON.stringify(precacheUrl)};
 
 function precacheShell() {
@@ -18,10 +12,21 @@ function precacheShell() {
   }).catch(function() {
     return undefined;
   });
+}`;
 }
 
-self.addEventListener('install', function(event) {
+/** Emitted install handler: skips waiting and precaches the shell and, when set, the whole build. */
+export function installListenerSource(precacheUrl: string | null, precacheBuild = false): string {
+  const steps = [precacheUrl === null ? '' : 'precacheShell()', precacheBuild ? 'precacheBuild()' : ''].filter((step) => step !== '');
+  if (steps.length === 0) {
+    return `self.addEventListener('install', function() {
   self.skipWaiting();
-  event.waitUntil(precacheShell());
+});`;
+  }
+  const wait = steps.length === 1 ? steps[0] : `Promise.all([${steps.join(', ')}])`;
+  const shell = precacheUrl === null ? '' : shellSource(precacheUrl) + '\n\n';
+  return `${shell}self.addEventListener('install', function(event) {
+  self.skipWaiting();
+  event.waitUntil(${wait});
 });`;
 }

@@ -6,6 +6,8 @@ import { buildManifest, type ManifestConfig } from './buildManifest';
 import { generateServiceWorker } from './generateServiceWorker';
 import { generateRegistration } from './generateRegistration';
 import { retireWorkerFiles } from './retireWorker';
+import { PRECACHE_MANIFEST_FILE, writePrecacheManifest } from './precacheManifest';
+import { DEFAULT_SCOPE } from './config';
 import type { ServiceWorkerConfig } from './config';
 
 /**
@@ -42,6 +44,16 @@ function resolveBuildVersion(configValue: string | undefined): string {
  */
 export function run(argv: string[]): number {
   const [configArg, outArg] = argv;
+  if (configArg === 'precache') {
+    const distDir = resolve(process.cwd(), outArg ?? 'dist');
+    if (!existsSync(distDir)) {
+      console.error(`pwa-sw-gen: build directory not found: ${distDir}`);
+      return 1;
+    }
+    const count = writePrecacheManifest(distDir, argv[2] ?? DEFAULT_SCOPE);
+    console.log(`pwa-sw-gen: wrote ${join(distDir, PRECACHE_MANIFEST_FILE)} (${count} urls)`);
+    return 0;
+  }
   if (configArg === undefined || configArg === '') {
     console.error('Usage: pwa-sw-gen <config-file> [out-dir]');
     return 1;

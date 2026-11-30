@@ -14,6 +14,7 @@ export { generateRegistration } from './generateRegistration';
 export { generateRetireWorker, retireWorkerFiles } from './retireWorker';
 export type { RetireWorkerFile } from './retireWorker';
 export { buildManifest } from './buildManifest';
+export { precacheUrls, writePrecacheManifest, PRECACHE_MANIFEST_FILE } from './precacheManifest';
 export {
   DEFAULT_HASHED_ASSET_PATTERN,
   DEFAULT_SELF_HEAL_GRACE_MS,
