@@ -21,6 +21,12 @@ describe('precacheUrls', () => {
     expect(urls).toEqual(['/app/entry.js']);
   });
 
+  it('with iPhone startup images, leaves them out, as only an install reads them', () => {
+    const urls = precacheUrls(['icons/startup-390x844@3x.png', 'icons/logo-192.png'], '/');
+
+    expect(urls).toEqual(['/icons/logo-192.png']);
+  });
+
   it('with a dynamic-route file name, keeps brackets and @ as the browser requests them and encodes spaces', () => {
     const files = ['play/[level].html', 'assets/@scope/font.ttf', 'img/a b.png'];
 

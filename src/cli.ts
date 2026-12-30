@@ -6,6 +6,7 @@ import { buildManifest, type ManifestConfig } from './buildManifest';
 import { generateServiceWorker } from './generateServiceWorker';
 import { generateRegistration } from './generateRegistration';
 import { retireWorkerFiles } from './retireWorker';
+import { splashProblems, writeStartupImages, type SplashImagesConfig } from './splashImages';
 import { PRECACHE_MANIFEST_FILE, writePrecacheManifest } from './precacheManifest';
 import { DEFAULT_SCOPE } from './config';
 import type { ServiceWorkerConfig } from './config';
@@ -17,6 +18,8 @@ import type { ServiceWorkerConfig } from './config';
 interface PwaConfigModule {
   serviceWorker: ServiceWorkerConfig;
   manifest?: ManifestConfig;
+  /** Needs `manifest`. Stops the build when the splash background differs from the icons. */
+  splash?: SplashImagesConfig;
 }
 
 /* eslint-disable no-console */
@@ -34,6 +37,21 @@ function resolveBuildVersion(configValue: string | undefined): string {
     return env.trim();
   }
   return Date.now().toString(36);
+}
+
+/** Writes the startup images, or says why the splash screen would not blend with the icon. */
+function writeSplash({ manifest, splash }: PwaConfigModule, outDir: string): boolean {
+  if (splash === undefined) {
+    return true;
+  }
+  const problems = manifest === undefined ? ['`splash` needs a `manifest`'] : splashProblems(manifest, outDir);
+  if (manifest?.backgroundColor === undefined || problems.length > 0) {
+    problems.forEach((problem) => console.error(`pwa-sw-gen: splash screen: ${problem}`));
+    return false;
+  }
+  const count = writeStartupImages(splash, manifest.backgroundColor, outDir);
+  console.log(`pwa-sw-gen: wrote ${count} startup images to ${join(outDir, splash.folder)}`);
+  return true;
 }
 
 /**
@@ -109,7 +127,7 @@ export function run(argv: string[]): number {
     console.log(`pwa-sw-gen: wrote ${manifestPath}`);
   }
 
-  return 0;
+  return writeSplash(mod, outDir) ? 0 : 1;
 }
 
 /* istanbul ignore next -- entrypoint wiring, exercised via the built CLI not unit tests */

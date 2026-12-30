@@ -75,6 +75,31 @@ const swSource = generateServiceWorker({
 const manifest = buildManifest({ name: 'Katalogos', shortName: 'Katalogos', description: '…', themeColor: '#008d5c', icons: [...] });
 ```
 
+## Splash screen that blends with the icon
+
+Android draws the app icon on the manifest's `background_color`. When that differs from the icon's edge, the icon is a square on another colour.
+
+```js
+// pwa-sw.config.js
+manifest: { /* … */ backgroundColor: '#102030' },
+splash: { icon: '/icons/logo-512.png', folder: '/icons', iconSize: 152 },
+```
+
+`pwa-sw-gen` then stops with both colours when an icon's edge is not `backgroundColor`, and writes a startup image for every iPhone screen. Without `splash` nothing is checked or written.
+
+The page goes on where the phone stops. `@dloizides/pwa-sw/splash` has no Node code, so a page template can import it:
+
+| Part | Where |
+|---|---|
+| `splashCss(config)` | a `<style>` in the head, before anything that loads |
+| `startupLinks('/icons')` | one `<link rel="apple-touch-startup-image">` each |
+| `splashInner(config)` | inside `<div id="pwa-splash" aria-hidden="true">`, first in the body |
+| `splashScript(config)` | an inline `<script>`, last in the body; a content policy needs its hash |
+
+- `leave`: `fade` (default, 200 ms), `grow` (260 ms), `slide` (320 ms; `slide.top` is what stays, so that it ends as the page's header). A browser tab and reduced motion always fade.
+- `holdWhile`: a selector of the app's own waiting page. The loading screen stays while it matches, at most `maxHoldMs` (4 s).
+- A ring appears after 1.2 s, so that a slow start does not look stuck.
+
 ## Freshness: every deploy reaches every player (1.4.0)
 
 The generated worker never serves a previous build:

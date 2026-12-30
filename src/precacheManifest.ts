@@ -2,6 +2,7 @@ import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { joinScope } from './config';
+import { isStartupFile } from './startupDevices';
 
 export const PRECACHE_MANIFEST_FILE = 'precache-manifest.json';
 
@@ -11,10 +12,10 @@ const WORKER_FILES = ['service-worker.js', 'sw-register.js', PRECACHE_MANIFEST_F
 
 function isPrecached(file: string): boolean {
   const name = file.slice(file.lastIndexOf('/') + 1);
-  return !WORKER_FILES.includes(file) && !file.endsWith('.map') && !name.startsWith('.');
+  return !WORKER_FILES.includes(file) && !file.endsWith('.map') && !name.startsWith('.') && !isStartupFile(name);
 }
 
-/** The URLs a build precaches: its files under scope, minus maps, dotfiles and worker files. */
+/** The URLs a build precaches: its files under scope, minus maps, dotfiles, worker files and iPhone startup images. */
 export function precacheUrls(files: readonly string[], scope: string): string[] {
   const urls = files.filter(isPrecached).map((file) => new URL(joinScope(scope, file), URL_BASE).pathname);
   return files.includes('index.html') ? [scope, ...urls] : urls;
