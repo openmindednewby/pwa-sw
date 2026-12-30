@@ -27,6 +27,10 @@ const FIND_LOGO = `
 
 const TRAVEL = `
   function go() {
+    if (over) return;
+    try { fly(); } catch (error) { end(); console.error(error); }
+  }
+  function fly() {
     var mark = splash.querySelector('.pwa-splash-icon svg'), ground = splash.querySelector('.pwa-splash-ground');
     var full = is('${INSTALLED_QUERY}'), from = mark.getBoundingClientRect(), look = getComputedStyle(ground);
     var start = look.clipPath, colour = look.backgroundColor, aimedAt = '', drawn = 0, moving, closing;
@@ -93,6 +97,7 @@ const LEAVE = `
     page.removeAttribute('${TRAVEL_MARK}');
   }
   function fade() {
+    if (over) return;
     splash.setAttribute('data-leaving', '');
     setTimeout(end, ${FADE_MS});
   }

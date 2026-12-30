@@ -18,7 +18,6 @@ import type { ServiceWorkerConfig } from './config';
 interface PwaConfigModule {
   serviceWorker: ServiceWorkerConfig;
   manifest?: ManifestConfig;
-  /** Needs `manifest`. Stops the build when the splash background differs from the icons. */
   splash?: SplashImagesConfig;
 }
 

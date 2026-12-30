@@ -85,6 +85,8 @@ manifest: { /* … */ backgroundColor: '#102030' },
 splash: { icon: '/icons/logo-512.png', folder: '/icons', iconSize: 152 },
 ```
 
+`splash` needs `manifest`. `icon` is the picture drawn on the startup images; `icon` and `folder` are paths inside the output folder. `iconSize` is the icon square in points (152), the same as `iconSize` of the loading screen.
+
 `pwa-sw-gen` then stops with both colours when an icon's edge is not `backgroundColor`, and writes a startup image for every iPhone screen. Without `splash` nothing is checked or written.
 
 The page goes on where the phone stops. `@dloizides/pwa-sw/splash` has no Node code, so a page template can import it:
@@ -96,8 +98,20 @@ The page goes on where the phone stops. `@dloizides/pwa-sw/splash` has no Node c
 | `splashInner(config)` | inside `<div id="pwa-splash" aria-hidden="true">`, first in the body |
 | `splashScript(config)` | an inline `<script>`, last in the body; a content policy needs its hash |
 
-- `travel: { logo: '[data-app-logo]' }`: the mark flies to the first element on screen that matches, at its measured place and size, and that logo takes over in the same frame. The ground closes on the bar around the logo when it has the same colour, and fades otherwise. `durationMs` (450), `easing`, `path` (`straight` or `curve`). The target is measured again in every frame, so a resize or a rotation still ends on the logo.
-- `opening: { css, className, durationMs, times }`: the mark's own small movement before it travels, for example `idleRecipe('faces-part', …)` of `@dloizides/logo-kit`. It plays while the app loads, so it costs no time on a slow start. When the start was too busy to show it, it plays once more when the page is ready. Leave it out to switch it off.
+Settings of the loading screen, `SplashConfig`:
+
+| Setting | Meaning |
+|---|---|
+| `background` | the colour at the edge of the app icon, the same as the manifest's `backgroundColor` |
+| `page` | the colour of the first page, behind the icon in a browser tab |
+| `markSvg` | the mark as inline SVG without its background, so that it is there with the first paint |
+| `ring` | the colour of the waiting ring: `onBackground` in an installed app, `onPage` in a browser tab |
+| `iconSize`, `tabIconSize` | the icon square in points, in an installed app (152) and in a browser tab (96) |
+| `markShare` | the width of `markSvg` as a part of the icon square (0.74) |
+
+- `travel: { logo: '[data-app-logo]' }`: the mark flies to the first element on screen that matches, at its measured place and size, and that logo takes over in the same frame. The ground closes on the bar around the logo when it has the same colour, and fades otherwise. `durationMs` (450), `easing`, `path` (`straight`, or `curve`: up first, to the side at the end). The logo must be the same drawing as `markSvg`. The target is measured again in every frame, so a resize or a rotation still ends on the logo.
+- `opening: { css, className, durationMs, times }`: the mark's own small movement before it travels, for example `idleRecipe('faces-part', …)` of `@dloizides/logo-kit`. It plays while the app loads, so it costs no time on a slow start. When the start was too busy to show it, it plays once more when the page is ready. `durationMs` is one run, `times` how often it runs (1). Leave it out to switch it off; with `durationMs: 0`, as for a mark of one part, nothing plays.
+- Back and forward in the browser during any of this: the page shows at once. An error while the travel starts shows the page too and goes to the console.
 - No logo on screen, no `travel` or no Web Animations: a fade of 200 ms. Reduced motion: 120 ms. No script: the page shows at once. A page whose script never runs shows after 15 s.
 - `holdWhile`: a selector of the app's own waiting page. The loading screen stays while it matches, at most `maxHoldMs` (4 s).
 - Switching it on in another app: 1. `backgroundColor` = the icon's edge, and `splash` in `pwa-sw.config.js`; 2. the four parts above in the page template; 3. `data-app-logo` on the logo of the page; 4. `holdWhile` = the app's waiting page; 5. the hash of `splashScript` in the content policy.

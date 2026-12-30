@@ -13,13 +13,9 @@ const BEST_COMPRESSION = 9;
 const RGB_WITHOUT_ALPHA = 2;
 const DEFAULT_ICON_SIZE = 152;
 
-/** Config for `pwa-sw-gen`: with it the build stops when the splash background differs from the icon, and writes the iPhone startup images. */
 export interface SplashImagesConfig {
-  /** The icon drawn on the startup images, as a path inside the output folder. */
   icon: string;
-  /** Folder for the startup images inside the output folder. */
   folder: string;
-  /** Size of the icon square in points, the same as `iconSize` of the loading screen. */
   iconSize?: number;
 }
 

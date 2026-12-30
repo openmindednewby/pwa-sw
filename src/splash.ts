@@ -17,7 +17,6 @@ export { SPLASH_ID } from './splashConfig';
 export type { SplashConfig, SplashOpening, SplashTravel } from './splashConfig';
 export { splashScript } from './splashScript';
 
-/** One `<link rel="apple-touch-startup-image">`. */
 export interface StartupLink {
   href: string;
   media: string;

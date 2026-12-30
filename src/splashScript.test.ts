@@ -135,6 +135,44 @@ describe('splashScript with a logo to travel to', () => {
     expect(isGone()).toBe(true);
   });
 
+  it('with the page back from the browser history during the opening, keeps the logo in sight', () => {
+    const moved = draw(PLACES);
+    start({ travel: { logo: '.logo' }, opening: { css: '', className: 'opens', durationMs: 420 } }, LOGO, withMark);
+    jest.advanceTimersByTime(100);
+
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+    jest.advanceTimersByTime(1500);
+
+    expect(isGone()).toBe(true);
+    expect(moved).toEqual([]);
+    expect(document.documentElement.hasAttribute('data-splash-travels')).toBe(false);
+  });
+
+  it('with the page back from the browser history during the opening and no logo, starts no fade', () => {
+    draw(PLACES);
+    start({ opening: { css: '', className: 'opens', durationMs: 420 } }, '', withMark);
+    jest.advanceTimersByTime(100);
+
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+    jest.advanceTimersByTime(1500);
+
+    expect(isLeaving()).toBe(false);
+  });
+
+  it('with a browser that fails to start the travel, shows the page and reports why', () => {
+    draw(PLACES);
+    const failure = new Error('no such effect');
+    const report = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    Element.prototype.animate = () => { throw failure; };
+    start({ travel: { logo: '.logo' } }, LOGO, withMark);
+
+    jest.advanceTimersByTime(16);
+
+    expect(isGone()).toBe(true);
+    expect(document.documentElement.hasAttribute('data-splash-travels')).toBe(false);
+    expect(report).toHaveBeenCalledWith(failure);
+  });
+
   it.each([
     ['no logo on screen', '', false],
     ['reduced motion', LOGO, true],

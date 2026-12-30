@@ -1,4 +1,3 @@
-/** One iPhone screen in portrait: its size in points and its pixels per point. */
 export interface StartupDevice {
   width: number;
   height: number;
