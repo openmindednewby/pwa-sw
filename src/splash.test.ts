@@ -22,7 +22,7 @@ describe('splashCss', () => {
     for (const leave of ['fade', 'grow', 'slide'] as const) {
       const css = splashCss({ ...config, leave, slide: { top: '96px' } });
 
-      expect(mediaRule(css, '(prefers-reduced-motion:reduce)')).toContain('transition-duration:120ms');
+      expect(mediaRule(css, '(prefers-reduced-motion:reduce)')).toContain('transition:opacity 120ms ease-out!important');
       expect(mediaRule(css, '(prefers-reduced-motion:reduce)')).not.toContain('transform');
       expect(css.split('\n').filter((line) => /data-leaving\][^}]*transform/.test(line)).every((line) => line.includes('prefers-reduced-motion:no-preference'))).toBe(true);
     }

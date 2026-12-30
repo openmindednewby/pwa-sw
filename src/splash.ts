@@ -91,7 +91,7 @@ export function splashCss(config: SplashConfig): string {
     '@keyframes pwa-splash-show{to{opacity:1}}',
     `@media ${installedAnd()}{${SELF}{background:${background}}.pwa-splash-icon{width:${iconSize}px;height:${iconSize}px;border-radius:0}.pwa-splash-ring{border-color:${ring.onBackground};border-top-color:transparent}}`,
     `@media ${installedAnd(' and (prefers-reduced-motion:no-preference)')}{${leaveCss(config)}}`,
-    `@media (prefers-reduced-motion:reduce){${SELF}{transition-duration:120ms}.pwa-splash-ring{border-color:currentColor;border-style:dotted;color:${ring.onPage};animation:pwa-splash-show 200ms ease-out 1200ms forwards}}`,
+    `@media (prefers-reduced-motion:reduce){${SELF}{transition:opacity 120ms ease-out!important}.pwa-splash-ring{border-color:currentColor;border-style:dotted;color:${ring.onPage};animation:pwa-splash-show 200ms ease-out 1200ms forwards!important}}`,
     `@media ${installedAnd(' and (prefers-reduced-motion:reduce)')}{.pwa-splash-ring{color:${ring.onBackground}}}`,
   ].join('\n');
 }
