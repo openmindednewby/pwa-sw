@@ -17,7 +17,7 @@ export { buildManifest } from './buildManifest';
 export { splashProblems, writeStartupImages } from './splashImages';
 export type { SplashImagesConfig } from './splashImages';
 export { SPLASH_ID, splashCss, splashInner, splashScript, startupLinks } from './splash';
-export type { SplashConfig, SplashLeave, SplashSlide, StartupLink } from './splash';
+export type { SplashConfig, SplashTravel, StartupLink } from './splash';
 export { precacheUrls, writePrecacheManifest, PRECACHE_MANIFEST_FILE } from './precacheManifest';
 export {
   DEFAULT_HASHED_ASSET_PATTERN,

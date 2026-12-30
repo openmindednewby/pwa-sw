@@ -11,36 +11,20 @@ const INSTALLED = '(display-mode:standalone)';
 const mediaRule = (css: string, start: string): string => css.split('\n').find((line) => line.startsWith(`@media ${start}`)) ?? '';
 
 describe('splashCss', () => {
-  it('with an installed app, takes the icon colour, and in a browser tab the page colour', () => {
+  it('with an installed app, fills the screen in the icon colour, and in a browser tab a tile on the page colour', () => {
     const css = splashCss(config);
 
-    expect(css.split('\n')[0]).toContain('background:#fafafa');
-    expect(mediaRule(css, `${INSTALLED},`)).toContain('#pwa-splash{background:#102030}');
+    expect(css).toContain('.pwa-splash-page,.pwa-splash-ground{position:absolute;inset:0;background:#fafafa}');
+    expect(css).toContain('.pwa-splash-ground{background:#102030;clip-path:inset(calc(50% - 48px)');
+    expect(mediaRule(css, `${INSTALLED},`)).toContain('.pwa-splash-ground{clip-path:inset(0px round 0px)}');
   });
 
-  it('with reduced motion, moves nothing for any way to leave', () => {
-    for (const leave of ['fade', 'grow', 'slide'] as const) {
-      const css = splashCss({ ...config, leave, slide: { top: '96px' } });
-
-      expect(mediaRule(css, '(prefers-reduced-motion:reduce)')).toContain('transition:opacity 120ms ease-out!important');
-      expect(mediaRule(css, '(prefers-reduced-motion:reduce)')).not.toContain('transform');
-      expect(css.split('\n').filter((line) => /data-leaving\][^}]*transform/.test(line)).every((line) => line.includes('prefers-reduced-motion:no-preference'))).toBe(true);
-    }
+  it('with reduced motion, keeps a short fade under a page rule that turns all motion off', () => {
+    expect(mediaRule(splashCss(config), '(prefers-reduced-motion:reduce)')).toContain('transition:opacity 120ms ease-out!important');
   });
 
-  it('with grow, scales the icon while the ground fades', () => {
-    expect(splashCss({ ...config, leave: 'grow' })).toContain('.pwa-splash-icon{transform:scale(1.18)');
-  });
-
-  it('with slide, keeps the bar at the top and the side on a wide window', () => {
-    const css = splashCss({ ...config, leave: 'slide', slide: { top: '96px', wide: { minWidth: 900, left: '50%' } } });
-
-    expect(css).toContain('translateY(calc(-100% + 96px))');
-    expect(css).toContain('@media (min-width:900px){#pwa-splash[data-leaving]{transform:translateX(calc(-100% + 50%))}}');
-  });
-
-  it('with slide and no place to slide to, slides away as a whole', () => {
-    expect(splashCss({ ...config, leave: 'slide' })).toContain('translateY(calc(-100% + 0px))');
+  it('with a logo to travel to, hides only that one while the mark is on its way', () => {
+    expect(splashCss({ ...config, travel: { logo: '.logo' } })).toContain('[data-splash-travels] :is(.logo){opacity:0!important}');
   });
 });
 
@@ -48,6 +32,7 @@ describe('splashInner', () => {
   it('puts the mark in the page itself, without a request', () => {
     expect(splashInner(config)).toContain('<svg id="mark"></svg>');
     expect(splashInner(config)).not.toContain('src=');
+    expect(splashInner(config)).toContain('<noscript><style>#pwa-splash{display:none}</style></noscript>');
   });
 });
 
