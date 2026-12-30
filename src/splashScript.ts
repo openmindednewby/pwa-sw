@@ -1,5 +1,6 @@
 import { FADE_MS, INSTALLED_QUERY, LANDED_FADE_MS, SPLASH_ID, TRAVEL_MARK, type SplashConfig } from './splashConfig';
 
+const SMOOTH_FRAME_MS = 40;
 const DEFAULT_MAX_HOLD_MS = 4000;
 const DEFAULT_TRAVEL = { durationMs: 450, easing: 'cubic-bezier(0.4,0,0.2,1)', path: 'straight' };
 
@@ -59,6 +60,29 @@ const TRAVEL = `
   }
 `;
 
+const OPENING = `
+  function open() {
+    var icon = splash.querySelector('.pwa-splash-icon'), run = opens = { from: performance.now(), frames: 0, over: false };
+    icon.classList.remove(opening.className);
+    icon.getBoundingClientRect();
+    icon.classList.add(opening.className);
+    (function count() { if (run === opens && !run.over) { run.frames += 1; requestAnimationFrame(count); } })();
+    setTimeout(function () {
+      if (run !== opens) return;
+      run.over = true;
+      run.seen = run.frames * ${SMOOTH_FRAME_MS} >= opening.ms;
+      icon.classList.remove(opening.className);
+      if (next) next();
+    }, opening.ms);
+  }
+  function whenOpened(then) {
+    var isSeen = opens && (opens.over ? opens.seen : opens.frames * ${SMOOTH_FRAME_MS} >= performance.now() - opens.from);
+    if (!opening || (isSeen && opens.over)) { then(); return; }
+    next = then;
+    if (!isSeen) open();
+  }
+`;
+
 const LEAVE = `
   function is(query) { return !!window.matchMedia && matchMedia(query).matches; }
   function waits() { return hold !== '' && document.querySelector(hold) !== null; }
@@ -79,18 +103,22 @@ const toScript = (value: unknown): string => JSON.stringify(value).replace(/</g,
 /** Takes the loading screen away once the app has run and nothing matches `holdWhile`. Put it last in the body; a content policy needs its hash. */
 export function splashScript(config: SplashConfig): string {
   const travel = config.travel ? { ...DEFAULT_TRAVEL, ...config.travel } : null;
+  const { className = '', durationMs = 0, times = 1 } = config.opening ?? {};
+  const opening = durationMs * times > 0 ? { className, ms: durationMs * times } : null;
   return `
 (function () {
   var splash = document.getElementById('${SPLASH_ID}'), page = document.documentElement;
-  var hold = ${toScript(config.holdWhile ?? '')}, travel = ${toScript(travel)};
-  var left = false, over = false, watch;
+  var hold = ${toScript(config.holdWhile ?? '')}, travel = ${toScript(travel)}, opening = ${toScript(opening)};
+  var left = false, over = false, watch, opens, next;
   if (!splash) return;
-${LEAVE}${FIND_LOGO}${TRAVEL}  function leave() {
+${LEAVE}${FIND_LOGO}${TRAVEL}${OPENING}  function leave() {
     if (left) return;
     left = true;
     if (watch) watch.disconnect();
-    if (travel && splash.animate && !is('(prefers-reduced-motion:reduce)')) go(); else fade();
+    if (!moves) fade(); else whenOpened(travel ? go : fade);
   }
+  var moves = splash.animate && !is('(prefers-reduced-motion:reduce)');
+  if (moves && opening) requestAnimationFrame(open);
   function look() { if (!waits()) requestAnimationFrame(function () { if (!waits()) leave(); }); }
   window.addEventListener('pageshow', function (event) { if (event.persisted) end(); });
   document.addEventListener('DOMContentLoaded', function () {

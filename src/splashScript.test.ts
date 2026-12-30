@@ -78,6 +78,40 @@ describe('splashScript with a logo to travel to', () => {
     expect(moved[0]?.frames[0]?.at(-1)).toEqual({ transform: 'translate(-44px,-188px) scale(1)' });
   });
 
+  it('with an opening not seen yet, plays it to its end and then travels', () => {
+    const moved = draw(PLACES);
+    start({ travel: { logo: '.logo' }, opening: { css: '', className: 'opens', durationMs: 420 } }, LOGO, withMark);
+    const isOpen = (): boolean => document.querySelector('.pwa-splash-icon')?.classList.contains('opens') === true;
+
+    jest.advanceTimersByTime(300);
+    expect([isOpen(), moved.length]).toEqual([true, 0]);
+    jest.advanceTimersByTime(200);
+    expect(isOpen()).toBe(false);
+    expect(moved.length).toBeGreaterThan(0);
+  });
+
+  it('with an opening seen while the page was waiting, travels at once', async () => {
+    const moved = draw(PLACES);
+    start({ holdWhile: '.waits', travel: { logo: '.logo' }, opening: { css: '', className: 'opens', durationMs: 420 } }, `${LOGO}<b class="waits"></b>`, withMark);
+    jest.advanceTimersByTime(1000);
+    expect(moved).toEqual([]);
+
+    document.querySelector('.waits')?.remove();
+    await Promise.resolve();
+    jest.advanceTimersByTime(20);
+
+    expect(moved.length).toBeGreaterThan(0);
+  });
+
+  it('with a mark of one part, whose opening takes no time, travels at once', () => {
+    const moved = draw(PLACES);
+    start({ travel: { logo: '.logo' }, opening: { css: '', className: 'opens', durationMs: 0 } }, LOGO, withMark);
+
+    jest.advanceTimersByTime(20);
+
+    expect(moved.length).toBeGreaterThan(0);
+  });
+
   it('with the logo in another place on the way, aims again', () => {
     const places = { ...PLACES };
     const moved = draw(places);

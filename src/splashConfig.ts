@@ -14,6 +14,15 @@ export interface SplashTravel {
   path?: 'straight' | 'curve';
 }
 
+/** A small movement of the mark itself before it travels: CSS that plays while a class is on, such as an idle recipe of `@dloizides/logo-kit`. */
+export interface SplashOpening {
+  css: string;
+  className: string;
+  /** One run. With 0, as for a mark of one part, nothing plays. */
+  durationMs: number;
+  times?: number;
+}
+
 /** Config for the loading screen that continues the phone's own splash screen. */
 export interface SplashConfig {
   /** The colour at the edge of the app icon; also the manifest's `backgroundColor`. */
@@ -31,6 +40,8 @@ export interface SplashConfig {
   markShare?: number;
   /** With it the mark becomes the logo of the page. Without it, without a logo on screen or with reduced motion, all fades. */
   travel?: SplashTravel;
+  /** Plays once the loading screen is drawn, and again before the travel when the start was too busy to show it. */
+  opening?: SplashOpening;
   /** Keep the loading screen while this selector matches, at most `maxHoldMs`. */
   holdWhile?: string;
   maxHoldMs?: number;

@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- A loading screen that continues the phone's splash screen, from `@dloizides/pwa-sw/splash`: the mark on the icon's own colour in an installed app, the page's colour in a browser tab, `travel` to let the mark fly to the app's own logo and become it while the ground closes on that logo's own bar, a plain fade without a logo, a short one for reduced motion, and `holdWhile` to keep it over a page that is still waiting.
+- A loading screen that continues the phone's splash screen, from `@dloizides/pwa-sw/splash`: the mark on the icon's own colour in an installed app, the page's colour in a browser tab, `travel` to let the mark fly to the app's own logo and become it while the ground closes on that logo's own bar, `opening` for a small movement of the mark itself before that, a plain fade without a logo, a short one for reduced motion, and `holdWhile` to keep it over a page that is still waiting.
 - `splash` in `pwa-sw.config.js` (opt-in): writes the iPhone startup images, and stops the build when `backgroundColor` differs from the edge of an icon. With the option unset nothing changes; `backgroundColor` still defaults to `#ffffff`.
 - `pwa-sw-gen precache` leaves out `startup-*.png`.
 

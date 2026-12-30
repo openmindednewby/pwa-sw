@@ -14,7 +14,7 @@ const REDUCED_FADE_MS = 120;
 const GIVE_UP_MS = 15000;
 
 export { SPLASH_ID } from './splashConfig';
-export type { SplashConfig, SplashTravel } from './splashConfig';
+export type { SplashConfig, SplashOpening, SplashTravel } from './splashConfig';
 export { splashScript } from './splashScript';
 
 /** One `<link rel="apple-touch-startup-image">`. */
@@ -41,6 +41,8 @@ export function splashCss(config: SplashConfig): string {
     `.pwa-splash-ring{position:absolute;top:calc(50% + ${iconSize / 2 + RING_GAP}px);width:24px;height:24px;border:2px solid ${ring.onPage};border-top-color:transparent;border-radius:50%;opacity:0;animation:pwa-splash-turn 1s linear infinite,pwa-splash-show 200ms ease-out 1200ms forwards}`,
     `${TRAVELLING} .pwa-splash-ring{display:none}`,
     `[${TRAVEL_MARK}] :is(${config.travel?.logo ?? SELF}){opacity:0!important}`,
+    config.opening?.css ?? '',
+    `.pwa-splash-icon *{animation-iteration-count:${config.opening?.times ?? 1}!important}`,
     '@keyframes pwa-splash-turn{to{transform:rotate(360deg)}}',
     '@keyframes pwa-splash-show{to{opacity:1}}',
     '@keyframes pwa-splash-end{to{visibility:hidden}}',
