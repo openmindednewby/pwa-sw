@@ -31,3 +31,5 @@ export type {
   ManifestScreenshot,
   BuiltManifest,
 } from './buildManifest';
+export { generateLoadGuard } from './loadGuard';
+export type { LoadGuardConfig, LoadGuardLook, LoadGuardColors } from './loadGuard';

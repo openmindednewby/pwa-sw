@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `generateLoadGuard(config)` (also at `@dloizides/pwa-sw/load-guard`): a script for the head of the page. When a script of the app does not load it reloads once, then shows a message with a Reload button in the look of the product. It needs no other script, shares its once-a-minute record with `attemptChunkRecovery` of `@dloizides/utils`, and leaves a failed later chunk to the app when the app is on screen.
+
 ## 1.10.0
 - With `shellUrl` set, the worker precaches it into the static cache during install, so an unvisited page opens offline after the first visit to any page. A failed fetch, an error status or a redirected response caches nothing and never fails the install. With `shellUrl` unset the install is unchanged.
 
